@@ -67,6 +67,16 @@ export namespace nom::detail
 } // namespace nom::detail
 export namespace nom
 {
+    inline void from_node(const fkyaml::node& document, config_path& destination)
+    {
+        destination = config_path(document.as_str());
+    }
+
+    inline void to_node(fkyaml::node& document, const config_path& source)
+    {
+        document = source.path;
+    }
+
     template <typename Value> void from_node(const fkyaml::node& document, cfg_defaulted<Value>& destination)
     {
         ycfg::detail::read_value(document, destination.value);
