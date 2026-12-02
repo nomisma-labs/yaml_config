@@ -14,4 +14,4 @@ nom_lib(yaml_config IMPORT_STD
     PUBLIC_DEPS nom::config_types nom::yaml_config_fkyaml
     PRIVATE_DEPS Boost::program_options)
 
-nom_install_package(TARGETS yaml_config yaml_config_fkyaml DEPENDENCIES "base 0.8" Boost)
+nom_install_package(TARGETS yaml_config yaml_config_fkyaml DEPENDENCIES "base 0.9" Boost)
