@@ -6,6 +6,10 @@ and versions follow [Semantic Versioning](https://semver.org); how to release:
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-02
+
+- Map `nom::cfg_path` to YAML strings with `base` v0.8.0.
+
 ## [0.3.0] - 2026-12-02
 
 - Map `nom::config_path` fields to YAML strings, with home-prefix expansion on read.
