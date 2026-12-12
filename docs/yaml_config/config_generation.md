@@ -1,14 +1,14 @@
 # Config generation
 
 `ycfggen.py` produces application YAML from ycfg sources. It can run directly or
-through the [build system](build_system_integration.md), using Python 3.11+ and
+through the [build system][build-integration], using Python 3.11+ and
 PyYAML 6.0.3. The repository-owned `yaml_codec.py` resolves values using the
-[shared profile](ycfg.md#yaml-values-and-portability), rather than PyYAML's default
+[shared profile][yaml-values-and-portability], rather than PyYAML's default
 YAML 1.1 implicit typing. It emits deterministic YAML with type-preserving quotes.
 Install `tools/yaml_config/requirements.txt` in
 the Python environment used by the generator and CMake. The parser choice and
-Python/C++ consistency requirements are in [parser research](parser_research.md).
-The [ycfg definition](ycfg.md) owns the language rules.
+Python/C++ consistency requirements are in [parser research][parser-research].
+The [ycfg definition][ycfg] owns the language rules.
 
 ## Inputs and outputs
 
@@ -76,7 +76,7 @@ python3 tools/yaml_config/ycfggen.py --input-dir build/dev/config --app md_captu
     --config prod --output-dir build/dev/genconfig
 ```
 
-To generate directly from the [complete example](../../apps/md_capture/config/md_capture_ycfg.yaml):
+To generate directly from the [complete example][md-capture-ycfg]:
 
 ```bash
 python3 tools/yaml_config/ycfggen.py \
@@ -93,13 +93,13 @@ omit both `--app` and `--config` from the first command.
 
 The generator checks metadata and inheritance for every section, then resolves
 imports and instructions only for selected sections and their ancestors using
-the merge rules in [ycfg.md](ycfg.md). Unrelated sections do not require their
+the merge rules in [ycfg.md][ycfg]. Unrelated sections do not require their
 donor files or generation variables to be available. `ycfg.name`, `ycfg.extend`,
 and `ycfg.gen_file` are literal strings; they do not support placeholders.
 Relative imports are resolved from the source file's directory. Imported ordinary
 YAML stays literal during generation.
 Fragment references use `file.yaml:/pointer`; see the
-[fragment import rules](ycfg.md#import-a-fragment-of-a-yaml-file).
+[fragment import rules][import-fragment].
 
 `{ycfg:gen-var NAME}` is resolved during generation; an unset variable is an error.
 `{ycfg:run-var NAME}` remains in the output for substitution when loading the config.
@@ -114,7 +114,7 @@ in ycfg-authored content, and failed delete/override operations stop generation.
 Diagnostics identify the source file, section, and property or import involved.
 Return zero on success, nonzero on failure; do not substitute empty objects for
 failed imports or publish a partially resolved config. Validate values against the
-[shared YAML profile](ycfg.md#yaml-values-and-portability), including scalar categories, numeric bounds, null rejection and duplicate-key
+[shared YAML profile][yaml-values-and-portability], including scalar categories, numeric bounds, null rejection and duplicate-key
 checks that Python's usual constructors do not enforce consistently with C++.
 
 Resolve and check all selected results before publishing them. Use temporary files
@@ -124,7 +124,7 @@ must not make older files appear to be current successful results.
 
 Each file replacement is atomic; the complete output set is not a filesystem
 transaction. A publication failure returns nonzero and removes temporary files,
-but completed replacements may remain. The [build integration](build_system_integration.md#build-sequence)
+but completed replacements may remain. The [build integration][build-sequence]
 owns success records and removal of stale outputs; the standalone CLI leaves
 unselected or previously generated files in place.
 
@@ -132,7 +132,7 @@ unselected or previously generated files in place.
 resolves output names. It does not resolve application instructions, imports or
 environment placeholders, and does not perform C++ mapping. Without a section filter it reports all
 sections, including suppressed ones. It supports build planning and deployment
-selection; it is not application validation. The [C++ loader](app_config_binding.md)
+selection; it is not application validation. The [C++ loader][binding]
 performs runtime substitution, overrides, mapping, and validation.
 
 ## Python API
@@ -180,3 +180,12 @@ normal CTest workflow:
 python3 -m unittest discover -s tests/unit/ycfg -p '*_test.py' -v
 python3 -m unittest discover -s tests/integration/ycfggen -p '*_test.py' -v
 ```
+
+[build-integration]: build_system_integration.md
+[yaml-values-and-portability]: ycfg.md#yaml-values-and-portability
+[parser-research]: parser_research.md
+[ycfg]: ycfg.md
+[md-capture-ycfg]: ../../apps/md_capture/config/md_capture_ycfg.yaml
+[import-fragment]: ycfg.md#import-a-fragment-of-a-yaml-file
+[build-sequence]: build_system_integration.md#build-sequence
+[binding]: app_config_binding.md

@@ -1,7 +1,7 @@
 # YAML/C++ mapping
 
 Mapping connects YAML values to application-owned C++ config structures. The
-[loader](app_config_binding.md#loading-and-overrides) handles config resolution,
+[loader][loading-and-overrides] handles config resolution,
 reading, environment substitution, and runtime overrides. The mapping layer knows
 the C++ types; the loader and generator do not need to know individual config members.
 
@@ -56,7 +56,7 @@ For `address: localhost`, this returns a config with a timeout of `5` and
 an empty optional. `fkyaml::node serialized(config);` converts it back to a YAML
 mapping. Place `NOM_YCONFIG` in the same namespace as the config type.
 
-The [config_workflow_example](../../apps/config_workflow_example/README.md)
+The [config_workflow_example][workflow-example]
 combines `NOM_YCONFIG`, defaulted and optional members, and root validation with
 the loader. Nested config structures declare their own mappings. Supported types
 include booleans, strings, checked numeric types, nested configs, vectors, and
@@ -64,10 +64,10 @@ string-keyed maps. Plain numeric members such as `int` and `double` are rejected
 at compile time; use `cfg_int`, `cfg_uint`, or `cfg_double` from `nom::cfg_types`.
 
 Conversion uses fkYAML with the Nomisma adapters described in the
-[implementation notes](fkyaml_implementation.md#mapping-and-custom-converters).
+[implementation notes][mapping-and-custom-converters].
 Custom domain types can be explicitly enabled and supply `from_node` / `to_node`
 native fkYAML converters. The
-[type guide](https://github.com/nomisma-labs/base/blob/master/docs/base/config_types.md)
+[type guide][type-guide]
 describes the format-independent types, aliases, and CMake target. Linking
 `nom::yaml_config` supplies that target transitively, including installed consumers.
 
@@ -78,7 +78,7 @@ exceptions. Validation is a separate call.
 
 A `nom::cfg_path` field reads a YAML string through the C++ path constructor,
 which expands a leading home directory. Writing emits the stored path.
-See the [path mapping example](../../tests/unit/mapping/cfg_path_test.cxx).
+See the [path mapping example][cfg-path-test].
 
 ## Required, defaulted, and optional fields
 
@@ -98,7 +98,7 @@ YAML defines null, but the framework profile rejects it, including empty values
 such as `interface_name:`. Use an omitted key for optional absence. Empty optional
 members are omitted from serialized mappings; engaged optionals and defaults serialize
 as their values. Omission does not clear an optional explicitly initialized by C++.
-The [implementation notes](fkyaml_implementation.md#default-and-optional-wrappers)
+The [implementation notes][default-and-optional-wrappers]
 describe presence, serialization, and the representational limit for cleared defaults.
 
 ## Enum mapping
@@ -170,4 +170,12 @@ keep that candidate separate from the active config.
 Component settings can remain independent of YAML and of this library. Application
 adapters supply their mapping, so logger, transport, and strategy components can be
 used with another configuration system. Details are in
-[Implementation details using fkYAML](fkyaml_implementation.md).
+[Implementation details using fkYAML][fkyaml-implementation].
+
+[loading-and-overrides]: app_config_binding.md#loading-and-overrides
+[workflow-example]: ../../apps/config_workflow_example/README.md
+[mapping-and-custom-converters]: fkyaml_implementation.md#mapping-and-custom-converters
+[type-guide]: https://github.com/nomisma-labs/base/blob/master/docs/base/config_types.md
+[cfg-path-test]: ../../tests/unit/mapping/cfg_path_test.cxx
+[default-and-optional-wrappers]: fkyaml_implementation.md#default-and-optional-wrappers
+[fkyaml-implementation]: fkyaml_implementation.md

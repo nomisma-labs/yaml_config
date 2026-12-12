@@ -13,7 +13,7 @@ The canonical extension is `.yaml`; discovery searches for `*_ycfg.yaml`, and
 runtime lookup uses `<key>.yaml`. Explicit filenames (including imports and
 `--source`/`--config`) may use `.yml`, but there is no automatic `.yml` fallback.
 The generator uses Python 3.11+ and PyYAML 6.0.3 through the framework codec.
-The framework selects the [YAML value profile](#yaml-values-and-portability)
+The framework selects the [YAML value profile][yaml-values-and-portability]
 below for both generation and runtime loading.
 
 ## Motivating example
@@ -97,13 +97,13 @@ and placeholders; literal uses and unknown/malformed markers fail. Imported
 ordinary YAML stays literal during generation. Quote instruction/placeholder
 strings, especially ones beginning with `{`, which otherwise denote a flow mapping.
 
-See [app_ycfg.yaml](examples/structure_config/app_ycfg.yaml) for an example with three
+See [app_ycfg.yaml][structure-app-ycfg] for an example with three
 sections: `common`, `ci`, and `prod`. Each section defines an application config,
 although writing its output file may be suppressed. A section usually represents
 an environment (e.g. ci, prod) or a use case (e.g. sim, perf).
 
-The same folder contains [app.yaml](examples/structure_config/app.yaml), the default
-application config, and [symbol.yaml](examples/structure_config/symbol.yaml), the
+The same folder contains [app.yaml][structure-app], the default
+application config, and [symbol.yaml][structure-symbol], the
 symbol list imported by `prod`.
 
 The structure follows these rules:
@@ -127,13 +127,13 @@ The structure follows these rules:
    only the current section and are not inherited. An explicit `ycfg.gen_file`
    selects its output filename; when omitted in a derived section, the filename
    is inherited from its parent. See
-   [output filenames](#output-filenames-default-inherited-and-explicit) for the
+   [output filenames][output-filenames] for the
    default naming rule. `ycfg.name`, `ycfg.extend`, and `ycfg.gen_file` are literal
    strings and do not support placeholders.
 4. **Property imports.** A ycfg-authored property value such as
    `"ycfg:import symbol.yaml"` imports YAML data at that property before merging
    it into the inherited/imported configuration. Imported ordinary YAML remains
-   literal data during generation. [Fragment imports](#import-a-fragment-of-a-yaml-file)
+   literal data during generation. [Fragment imports][import-fragment]
    select a value within a donor file.
 5. **Config generation.** `ycfg.generate` is a boolean that defaults to `true` for
    each section. Setting it to `false` suppresses that section's output file, while
@@ -165,7 +165,7 @@ development configuration, the app can use it directly without generation.
 
 The framework uses YAML 1.2 syntax with an application profile pinned to fkYAML
 0.5.0 scalar resolution. It is not a claim to implement every YAML feature or
-exactly the Core schema. The [parser comparison](parser_research.md) explains
+exactly the Core schema. The [parser comparison][parser-research] explains
 this choice and records the tested edge cases. The Python codec and C++ loader
 must enforce the same profile for sources, donors, runtime files and emission.
 
@@ -231,20 +231,20 @@ generator invocation selects the actual output location.
 
 The examples introduce the mechanisms in this order:
 
-1. [In-place config with an explicit output name](#in-place-config-with-an-explicit-output-name)
-1. [Import a YAML config](#import-a-yaml-config)
-1. [Import a fragment of a YAML file](#import-a-fragment-of-a-yaml-file)
-1. [Output filenames: default, inherited and explicit](#output-filenames-default-inherited-and-explicit)
-1. [Extend a section](#extend-a-section)
-1. [Merge inherited and local parameters](#merge-inherited-and-local-parameters)
-1. [Merge several YAML files into an extended section](#merge-several-yaml-files-into-an-extended-section)
-1. [Delete a key and override a value](#delete-a-key-and-override-a-value)
-1. [Override with imported content](#override-with-imported-content)
-1. [Illustrate all basic mechanisms in one example](#complete-example)
+1. [In-place config with an explicit output name][in-place]
+1. [Import a YAML config][import-config]
+1. [Import a fragment of a YAML file][import-fragment]
+1. [Output filenames: default, inherited and explicit][output-filenames]
+1. [Extend a section][extend-a-section]
+1. [Merge inherited and local parameters][merge-parameters]
+1. [Merge several YAML files into an extended section][merge-files]
+1. [Delete a key and override a value][delete-override]
+1. [Override with imported content][import-override]
+1. [Illustrate all basic mechanisms in one example][complete-example]
 
 ### In-place config with an explicit output name
 
-The [app_ycfg.yaml](examples/mech_01_config/app_ycfg.yaml) example defines a complete
+The [app_ycfg.yaml][example-1-app-ycfg] example defines a complete
 application config directly in a single section. All application values are
 written in place alongside the section's `ycfg` metadata.
 
@@ -256,26 +256,26 @@ The source file uses the single-mapping form. Wrapping it in a one-element array
 would have the same meaning. Resolving the section produces one YAML mapping
 containing the application settings, with the `ycfg` metadata removed.
 `ycfg.generate` is omitted, so it defaults to `true`. The expected output is shown in
-[genconfig/app.yaml](examples/mech_01_config/genconfig/app.yaml).
+[genconfig/app.yaml][example-1-output].
 
 ### Import a YAML config
 
-In [app_ycfg.yaml](examples/mech_02_config/app_ycfg.yaml), the single `dev` section
+In [app_ycfg.yaml][example-2-app-ycfg], the single `dev` section
 has `ycfg.import` set to `"app.yaml"`. This is equivalent to `["app.yaml"]`; an
 array supports merging several whole YAML mappings in order. Relative import paths
 are resolved from the ycfg source file's directory, so the input is the adjacent
-[app.yaml](examples/mech_02_config/app.yaml).
+[app.yaml][example-2-app].
 
 The section has no local application properties. Its expected output,
-[genconfig/app.yaml](examples/mech_02_config/genconfig/app.yaml), therefore contains
+[genconfig/app.yaml][example-2-output], therefore contains
 the same application data as the imported file. The source and output share a
 filename but live in different locations. The source is also a complete config
 that the application can use directly.
 
 ### Import a fragment of a YAML file
 
-[app_ycfg.yaml](examples/mech_03_config/app_ycfg.yaml) imports two arrays from
-[markets.yaml](examples/mech_03_config/markets.yaml), a donor containing separate
+[app_ycfg.yaml][example-3-app-ycfg] imports two arrays from
+[markets.yaml][example-3-markets], a donor containing separate
 `spot` and `perps` settings:
 
 | Destination property | Import instruction | Selected value |
@@ -293,7 +293,7 @@ After expanding generation placeholders, split the import argument (the text aft
 `ycfg:import`) at its first `:`. The colon is reserved and cannot appear in donor
 file paths; any later colons belong to the config pointer.
 
-The config pointer applies [JSON Pointer (RFC 6901)](https://www.rfc-editor.org/rfc/rfc6901)
+The config pointer applies [JSON Pointer (RFC 6901)][rfc6901]
 token syntax to the parsed YAML tree. This is an addressing convention, not a
 conversion to JSON. The empty pointer selects the entire document; `/` selects
 an empty-string key. Dots are literal key characters. Array indexes must be `0`
@@ -306,10 +306,10 @@ and a string stays a string.
 
 The selected arrays become the property values before the local section is
 merged. The unrelated `perps` settings do not enter the application config.
-See [genconfig/app.yaml](examples/mech_03_config/genconfig/app.yaml).
+See [genconfig/app.yaml][example-3-output].
 
 Fragment imports are also useful for keeping generation-time values in a separate
-YAML map. In the same example, [values.yaml](examples/mech_03_config/values.yaml)
+YAML map. In the same example, [values.yaml][example-3-values]
 holds `log_level` and `timeout_s`. `ycfg:import values.yaml:/log_level` supplies
 `log.level`, while `ycfg:import values.yaml:/timeout_s` supplies `connection.timeout_s`.
 The generator copies these values into the output as a string and a number,
@@ -320,16 +320,16 @@ placeholders are resolved when the application loads the config.
 
 ### Output filenames: default, inherited and explicit
 
-[app_ycfg.yaml](examples/mech_04_config/app_ycfg.yaml) illustrates three naming
+[app_ycfg.yaml][example-4-app-ycfg] illustrates three naming
 cases. The default filename comes from the source filename: replace the
 `_ycfg.yaml` suffix with `.yaml`. Thus `app_ycfg.yaml` defaults to `app.yaml`.
 For an explicit source filename without that suffix, keep its basename unchanged.
 
 | Section | Filename rule | Expected output |
 |---|---|---|
-| `dev` | No `ycfg.gen_file`; use the source-derived default | [dev/app.yaml](examples/mech_04_config/genconfig/dev/app.yaml) |
-| `ci` | No `ycfg.gen_file`; inherit the parent's filename | [ci/app.yaml](examples/mech_04_config/genconfig/ci/app.yaml) |
-| `prod` | Explicit `ycfg.gen_file` is `capture.yaml` | [prod/capture.yaml](examples/mech_04_config/genconfig/prod/capture.yaml) |
+| `dev` | No `ycfg.gen_file`; use the source-derived default | [dev/app.yaml][example-4-dev] |
+| `ci` | No `ycfg.gen_file`; inherit the parent's filename | [ci/app.yaml][example-4-ci] |
+| `prod` | Explicit `ycfg.gen_file` is `capture.yaml` | [prod/capture.yaml][example-4-prod] |
 
 An explicit filename takes precedence over an inherited filename. Importing a
 file supplies application data; its filename does not change the section's output
@@ -338,22 +338,22 @@ their filenames differ.
 
 ### Extend a section
 
-In [app_ycfg.yaml](examples/mech_05_config/app_ycfg.yaml), `ci` extends `base`,
+In [app_ycfg.yaml][example-5-app-ycfg], `ci` extends `base`,
 and `prod` extends `ci`. Both derived sections contain only `ycfg` metadata.
 Their application settings and output filenames are inherited unchanged.
 
-Compare [base/app.yaml](examples/mech_05_config/genconfig/base/app.yaml),
-[ci/app.yaml](examples/mech_05_config/genconfig/ci/app.yaml), and
-[prod/app.yaml](examples/mech_05_config/genconfig/prod/app.yaml): all three have the
+Compare [base/app.yaml][example-5-base],
+[ci/app.yaml][example-5-ci], and
+[prod/app.yaml][example-5-prod]: all three have the
 same contents. Each derived section has exactly one parent, and that parent appears
 earlier in the source array.
 
 ### Merge inherited and local parameters
 
-[app_ycfg.yaml](examples/mech_06_config/app_ycfg.yaml) starts with a `base` config
+[app_ycfg.yaml][example-6-app-ycfg] starts with a `base` config
 and changes selected settings in `ci`. Compare
-[base/app.yaml](examples/mech_06_config/genconfig/base/app.yaml) with
-[ci/app.yaml](examples/mech_06_config/genconfig/ci/app.yaml):
+[base/app.yaml][example-6-base] with
+[ci/app.yaml][example-6-ci]:
 
 - `log.level` changes from `debug` to `warn`.
 - `log.file.name` changes to `ci.log`, while the inherited `rotationSize` remains.
@@ -367,9 +367,9 @@ unchanged, so other sections can still inherit the original values.
 
 ### Merge several YAML files into an extended section
 
-In [app_ycfg.yaml](examples/mech_07_config/app_ycfg.yaml), `ci` extends `base`,
-then imports [connection.yaml](examples/mech_07_config/connection.yaml) and
-[deployment.yaml](examples/mech_07_config/deployment.yaml), in that order.
+In [app_ycfg.yaml][example-7-app-ycfg], `ci` extends `base`,
+then imports [connection.yaml][example-7-connection] and
+[deployment.yaml][example-7-deployment], in that order.
 Local properties are applied last.
 
 The value of `connection.timeout_s` shows the precedence:
@@ -383,8 +383,8 @@ The value of `connection.timeout_s` shows the precedence:
 
 The final config keeps the address from `connection.yaml`, the log filename from
 `deployment.yaml`, and the local log level `error`. Other inherited values remain.
-See [base/app.yaml](examples/mech_07_config/genconfig/base/app.yaml) and
-[ci/app.yaml](examples/mech_07_config/genconfig/ci/app.yaml).
+See [base/app.yaml][example-7-base] and
+[ci/app.yaml][example-7-ci].
 
 This is still single inheritance: `ci` has one parent section. The import list
 adds ordinary YAML data sources to that inherited configuration. Consider that
@@ -398,7 +398,7 @@ structured, then multiple import can create a mess.
 
 ### Delete a key and override a value
 
-[app_ycfg.yaml](examples/mech_08_config/app_ycfg.yaml) applies two instructions
+[app_ycfg.yaml][example-8-app-ycfg] applies two instructions
 while merging `ci` into its inherited application config:
 
 - `log.file` has the value `"ycfg:delete"`, removing that property. The inherited
@@ -407,8 +407,8 @@ while merging `ci` into its inherited application config:
   replacement mapping. The inherited `snapshot` property disappears because the
   replacement contains only `symbols` and `channels`.
 
-Compare [base/app.yaml](examples/mech_08_config/genconfig/base/app.yaml) with
-[ci/app.yaml](examples/mech_08_config/genconfig/ci/app.yaml).
+Compare [base/app.yaml][example-8-base] with
+[ci/app.yaml][example-8-ci].
 
 `ycfg:delete` operates on an mapping property. Deleting a missing property is an
 error. YAML null is rejected by the value profile; it does not mean deletion.
@@ -421,19 +421,19 @@ is written to the generated config.
 
 ### Override with imported content
 
-[app_ycfg.yaml](examples/mech_09_config/app_ycfg.yaml) uses an import instruction
+[app_ycfg.yaml][example-9-app-ycfg] uses an import instruction
 as the value inside a `ycfg:override` wrapper:
 
 | Section | Replacement source | Expected output |
 |---|---|---|
-| `base` | Initial in-place settings | [base/app.yaml](examples/mech_09_config/genconfig/base/app.yaml) |
-| `ci` | `ycfg:import subscription.yaml` | [ci/app.yaml](examples/mech_09_config/genconfig/ci/app.yaml) |
-| `prod` | `ycfg:import markets.yaml:/perps` | [prod/app.yaml](examples/mech_09_config/genconfig/prod/app.yaml) |
+| `base` | Initial in-place settings | [base/app.yaml][example-9-base] |
+| `ci` | `ycfg:import subscription.yaml` | [ci/app.yaml][example-9-ci] |
+| `prod` | `ycfg:import markets.yaml:/perps` | [prod/app.yaml][example-9-prod] |
 
 The `ci` replacement comes from the complete
-[subscription.yaml](examples/mech_09_config/subscription.yaml) document. The
+[subscription.yaml][example-9-subscription] document. The
 `prod` replacement comes from the `perps` mapping inside
-[markets.yaml](examples/mech_09_config/markets.yaml).
+[markets.yaml][example-9-markets].
 
 First resolve the import, including its pointer if present. Then assign the
 result as the complete `subscription` value. The inherited `snapshot` property
@@ -442,30 +442,30 @@ mapping are also resolved before that mapping is assigned.
 
 ### Complete example
 
-[md_capture_ycfg.yaml](../../apps/md_capture/config/md_capture_ycfg.yaml) brings the
-mechanisms together for the [motivating example](#motivating-example).
-The [md_capture application](../../apps/md_capture/README.md) loads these
+[md_capture_ycfg.yaml][md-capture-ycfg] brings the
+mechanisms together for the [motivating example][motivating-example].
+The [md_capture application][md-capture] loads these
 configs into C++, validates them, and illustrates the resulting capture settings.
 The application and this guide share the inputs in its `config/` directory;
 the expected generated outputs remain linked below.
 
 The input files separate the responsibilities:
 
-- [md_capture.yaml](../../apps/md_capture/config/md_capture.yaml) contains a complete
+- [md_capture.yaml][capture-config] contains a complete
   development config with literal values. It can be used without generation.
-- [connection.yaml](../../apps/md_capture/config/connection.yaml) supplies the current
+- [connection.yaml][connection] supplies the current
   connection settings shared by deployed variants.
-- [deployment.yaml](../../apps/md_capture/config/deployment.yaml) supplies deployment
+- [deployment.yaml][deployment] supplies deployment
   logging settings and the market-data output path.
-- [symbols.yaml](../../apps/md_capture/config/symbols.yaml) supplies separate symbol
+- [symbols.yaml][symbols] supplies separate symbol
   lists for ordinary spot capture and liquidation capture.
 
 | Section | How it is assembled | Expected output |
 |---|---|---|
-| `base` | Import the complete development config | [base/md_capture.yaml](examples/complete_config/genconfig/base/md_capture.yaml) |
-| `ci` | Extend `base`; import connection and deployment settings | [ci/md_capture.yaml](examples/complete_config/genconfig/ci/md_capture.yaml) |
-| `prod` | Extend `ci`; import `/spot` from the symbol lists | [prod/md_capture.yaml](examples/complete_config/genconfig/prod/md_capture.yaml) |
-| `prod-liquidation` | Extend `prod`; restore the old connection, replace the subscription, and adjust logging | [prod-liquidation/md_capture_liquidation.yaml](examples/complete_config/genconfig/prod-liquidation/md_capture_liquidation.yaml) |
+| `base` | Import the complete development config | [base/md_capture.yaml][capture-config-2] |
+| `ci` | Extend `base`; import connection and deployment settings | [ci/md_capture.yaml][capture-config-3] |
+| `prod` | Extend `ci`; import `/spot` from the symbol lists | [prod/md_capture.yaml][capture-config-4] |
+| `prod-liquidation` | Extend `prod`; restore the old connection, replace the subscription, and adjust logging | [prod-liquidation/md_capture_liquidation.yaml][complete-prod-liquidation] |
 
 For the liquidation exception, `connection` is overridden by importing the
 `/connection` fragment of the development config. This restores the old settings
@@ -477,7 +477,7 @@ path. The other variants retain their own resolved settings.
 ## Advanced ycfg generation topics
 
 1. Suppress config generation with `ycfg.generate: false`; see the
-   [structure rules and example](#structure-of-ycfg-file).
+   [structure rules and example][structure-of-ycfg-file].
    The section remains available for inheritance, but the flag is not inherited.
    This property is useful if you created a "service" config section - which is not
    supposed to have an associated environment or use case, but it's used by other
@@ -523,7 +523,7 @@ When loading a YAML config file, the application follows this order:
 3. Apply command-line overrides.
 4. Perform YAML/C++ mapping and application validation.
 
-For [hard-wired config](app_config_binding.md#hard-wired-config), command-line
+For [hard-wired config][hard-wired-config], command-line
 overrides target the YAML serialized from the initialized C++ config.
 
 Each stage must succeed before the next begins. An unset required environment
@@ -555,3 +555,67 @@ All such cases can be done by updating the app config and restarting the app (or
     The app accepts `--set <config-pointer>=<value>` to replace an existing YAML value.
     A missing target is an error. These overrides run after placeholder substitution,
     so command-line values take precedence.
+
+[yaml-values-and-portability]: #yaml-values-and-portability
+[structure-app-ycfg]: examples/structure_config/app_ycfg.yaml
+[structure-app]: examples/structure_config/app.yaml
+[structure-symbol]: examples/structure_config/symbol.yaml
+[output-filenames]: #output-filenames-default-inherited-and-explicit
+[import-fragment]: #import-a-fragment-of-a-yaml-file
+[parser-research]: parser_research.md
+[in-place]: #in-place-config-with-an-explicit-output-name
+[import-config]: #import-a-yaml-config
+[extend-a-section]: #extend-a-section
+[merge-parameters]: #merge-inherited-and-local-parameters
+[merge-files]: #merge-several-yaml-files-into-an-extended-section
+[delete-override]: #delete-a-key-and-override-a-value
+[import-override]: #override-with-imported-content
+[complete-example]: #complete-example
+[example-1-app-ycfg]: examples/mech_01_config/app_ycfg.yaml
+[example-1-output]: examples/mech_01_config/genconfig/app.yaml
+[example-2-app-ycfg]: examples/mech_02_config/app_ycfg.yaml
+[example-2-app]: examples/mech_02_config/app.yaml
+[example-2-output]: examples/mech_02_config/genconfig/app.yaml
+[example-3-app-ycfg]: examples/mech_03_config/app_ycfg.yaml
+[example-3-markets]: examples/mech_03_config/markets.yaml
+[rfc6901]: https://www.rfc-editor.org/rfc/rfc6901
+[example-3-output]: examples/mech_03_config/genconfig/app.yaml
+[example-3-values]: examples/mech_03_config/values.yaml
+[example-4-app-ycfg]: examples/mech_04_config/app_ycfg.yaml
+[example-4-dev]: examples/mech_04_config/genconfig/dev/app.yaml
+[example-4-ci]: examples/mech_04_config/genconfig/ci/app.yaml
+[example-4-prod]: examples/mech_04_config/genconfig/prod/capture.yaml
+[example-5-app-ycfg]: examples/mech_05_config/app_ycfg.yaml
+[example-5-base]: examples/mech_05_config/genconfig/base/app.yaml
+[example-5-ci]: examples/mech_05_config/genconfig/ci/app.yaml
+[example-5-prod]: examples/mech_05_config/genconfig/prod/app.yaml
+[example-6-app-ycfg]: examples/mech_06_config/app_ycfg.yaml
+[example-6-base]: examples/mech_06_config/genconfig/base/app.yaml
+[example-6-ci]: examples/mech_06_config/genconfig/ci/app.yaml
+[example-7-app-ycfg]: examples/mech_07_config/app_ycfg.yaml
+[example-7-connection]: examples/mech_07_config/connection.yaml
+[example-7-deployment]: examples/mech_07_config/deployment.yaml
+[example-7-base]: examples/mech_07_config/genconfig/base/app.yaml
+[example-7-ci]: examples/mech_07_config/genconfig/ci/app.yaml
+[example-8-app-ycfg]: examples/mech_08_config/app_ycfg.yaml
+[example-8-base]: examples/mech_08_config/genconfig/base/app.yaml
+[example-8-ci]: examples/mech_08_config/genconfig/ci/app.yaml
+[example-9-app-ycfg]: examples/mech_09_config/app_ycfg.yaml
+[example-9-base]: examples/mech_09_config/genconfig/base/app.yaml
+[example-9-ci]: examples/mech_09_config/genconfig/ci/app.yaml
+[example-9-prod]: examples/mech_09_config/genconfig/prod/app.yaml
+[example-9-subscription]: examples/mech_09_config/subscription.yaml
+[example-9-markets]: examples/mech_09_config/markets.yaml
+[md-capture-ycfg]: ../../apps/md_capture/config/md_capture_ycfg.yaml
+[motivating-example]: #motivating-example
+[md-capture]: ../../apps/md_capture/README.md
+[capture-config]: ../../apps/md_capture/config/md_capture.yaml
+[connection]: ../../apps/md_capture/config/connection.yaml
+[deployment]: ../../apps/md_capture/config/deployment.yaml
+[symbols]: ../../apps/md_capture/config/symbols.yaml
+[capture-config-2]: examples/complete_config/genconfig/base/md_capture.yaml
+[capture-config-3]: examples/complete_config/genconfig/ci/md_capture.yaml
+[capture-config-4]: examples/complete_config/genconfig/prod/md_capture.yaml
+[complete-prod-liquidation]: examples/complete_config/genconfig/prod-liquidation/md_capture_liquidation.yaml
+[structure-of-ycfg-file]: #structure-of-ycfg-file
+[hard-wired-config]: app_config_binding.md#hard-wired-config

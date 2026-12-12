@@ -1,6 +1,6 @@
 # YAML parser research probe
 
-This is an isolated experiment for the [parser recommendation](../../../docs/yaml_config/parser_research.md).
+This is an isolated experiment for the [parser recommendation][parser-research].
 It uses native fkYAML conversions across a named module, plus `import std`.
 It does not implement the configuration framework or its mapping macros and is
 not part of the normal project build or installed package.
@@ -21,3 +21,5 @@ Repeat with `build/parser-research-clang` and `-DCMAKE_CXX_COMPILER=clang++-22`.
 Both builds/runs passed on 2026-11-09 with fkYAML commit
 `5cc0747068b94708aa0986cacd200aa74be4f9e8`. The probe deliberately checks native
 behavior, including values that the application profile rejects.
+
+[parser-research]: ../../../docs/yaml_config/parser_research.md

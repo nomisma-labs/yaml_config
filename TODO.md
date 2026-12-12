@@ -1,7 +1,7 @@
 # YAML framework status
 
 Documentation and implementation are complete for the first version. The
-[changelog](CHANGELOG.md) records its release scope and history. Documentation was
+[changelog][changelog] records its release scope and history. Documentation was
 approved on **2026-11-09**; implementation followed in committed stages.
 
 ## Remaining work
@@ -29,12 +29,12 @@ and corrections here as they are identified.
 ## Approved design
 
 - fkYAML 0.5.0 with the approved version-pinned
-  [compatibility overlay](docs/yaml_config/fkyaml_implementation.md#pinned-compatibility-patch).
+  [compatibility overlay][pinned-compatibility-patch].
   The upstream submodule remains unchanged; source and installed consumers use
   the same patched headers. SHA-256 guards cover all five affected headers.
 - The overlay fixes integer boundary overflow, float precision/locale, truncated
   flow collections, and string escaping/quoting. These findings and regressions
-  are documented in [parser research](docs/yaml_config/parser_research.md).
+  are documented in [parser research][parser-research].
 - PyYAML 6.0.3 with explicit scalar resolution matching the pinned C++ profile.
   Some leading-zero or overflowing numeric-looking tokens are strings; checked
   numeric mapping rejects those strings. This is not an exact Core-schema claim.
@@ -84,3 +84,7 @@ and corrections here as they are identified.
 - `toml_config` v0.1.0: `1ca0bb0cb3aa4f21d4c61ea53e2bb3427a45dcea`.
 - `base` v0.4.0: `51dcfd4be7b59ed7147557d973e0363e2a4b23b7`.
 - fkYAML v0.5.0: `5cc0747068b94708aa0986cacd200aa74be4f9e8`.
+
+[changelog]: CHANGELOG.md
+[pinned-compatibility-patch]: docs/yaml_config/fkyaml_implementation.md#pinned-compatibility-patch
+[parser-research]: docs/yaml_config/parser_research.md

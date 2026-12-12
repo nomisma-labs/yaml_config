@@ -1,20 +1,20 @@
 # md_capture
 
-This is the application counterpart of the [complete example in ycfg.md](../../docs/yaml_config/ycfg.md#complete-example).
+This is the application counterpart of the [complete example in ycfg.md][complete-example].
 It demonstrates a nested market-data capture configuration, inheritance, donor
 imports, fragment imports, deletion, and replacement. The sample simulates startup
 by printing the resolved capture settings after mapping and validation.
 
-The guide and application share the five inputs in [config/](config/).
+The guide and application share the five inputs in [config/][config].
 Expected generated YAML stays in the guide's
-[complete example outputs](../../docs/yaml_config/examples/complete_config/genconfig/).
+[complete example outputs][genconfig].
 For the full build, test, packaging, and installation workflow, see
-[config_workflow_example](../config_workflow_example/README.md).
+[config_workflow_example][workflow-example].
 
 ## Build and run
 
 Run these commands from the repository root after installing the
-[toolchain](../../docs/kit/build.md#toolchain):
+[toolchain][toolchain]:
 
 ```bash
 cmake --preset dev
@@ -44,7 +44,7 @@ NOM_CONFIG_DIR=../genconfig/prod build/dev/bin/md_capture --check-config
 ```
 
 The search path is relative to the executable directory. See
-[app/config binding](../../docs/yaml_config/app_config_binding.md) for lookup rules.
+[app/config binding][binding] for lookup rules.
 
 ## C++ mapping and validation
 
@@ -94,3 +94,10 @@ application, including deletion and replacement in `prod-liquidation`. It also
 checks direct loading, nested overrides, all three check modes, startup suppression, and mapping and
 validation failures. The generator engine and CLI tests independently verify the
 same source inputs against the documented outputs.
+
+[complete-example]: ../../docs/yaml_config/ycfg.md#complete-example
+[config]: config/
+[genconfig]: ../../docs/yaml_config/examples/complete_config/genconfig/
+[workflow-example]: ../config_workflow_example/README.md
+[toolchain]: ../../docs/kit/build.md#toolchain
+[binding]: ../../docs/yaml_config/app_config_binding.md

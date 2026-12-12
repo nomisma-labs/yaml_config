@@ -1,13 +1,13 @@
 # Implementation details using fkYAML
 
-This document maps the [Nomisma contract](yaml_cpp_mapping.md) onto **fkYAML 0.5.0**.
-The [parser research](parser_research.md) records the recommendation, pinned
+This document maps the [Nomisma contract][mapping] onto **fkYAML 0.5.0**.
+The [parser research][parser-research] records the recommendation, pinned
 revision, observed limitations and module probe. The dependency is a pinned release
 submodule under `external/fkyaml`; `<yaml_config/fkyaml.h>` includes its native
 header and is also included by `config.h`. Textual third-party and macro headers
 come before imports, in the global module fragment for module units.
 
-The [config types design note](https://github.com/nomisma-labs/base/blob/master/docs/base/config_types_design.md)
+The [config types design note][config-design]
 explains the separation of common data and format mapping. `base` owns
 `nom.config_types`; `nom.yaml_config` supplies YAML adapters and re-exports that
 module. Common config types do not depend on fkYAML or the Python generator.
@@ -70,8 +70,8 @@ macro helper supporting up to 64 members per structure; there is no dependency o
 | `deserialize_docs(text)` | Parses the stream; the framework must require exactly one document |
 | `serialize(document)` | Emits YAML; the framework first validates its allowed value profile |
 
-The native [conversion API](https://fktn-k.github.io/fkYAML/api/basic_node/get_value_inplace/)
-and [converter dispatch](https://fktn-k.github.io/fkYAML/api/node_value_converter/from_node/)
+The native [conversion API][conversion-api]
+and [converter dispatch][converter-dispatch]
 provide these operations. Direct conversions to built-in numeric types are more
 permissive than the Nomisma contract and must not substitute for checked adapters.
 
@@ -138,7 +138,7 @@ and preserving an existing destination where appropriate.
 
 `NOM_YCONFIG_ENUM` generates native converters and enables the enum. Its exact
 string matching, explicit aliases, first-name serialization and failure behavior
-are specified in the [enum mapping guide](yaml_cpp_mapping.md#enum-mapping).
+are specified in the [enum mapping guide][enum-mapping].
 Check for a string node first. Assign the destination only after finding a valid
 entry; reject unknown names and unmapped enum values, with no fallback enumerator.
 
@@ -224,7 +224,7 @@ and requires a finite result in both directions. String and boolean fields do no
 coerce numbers. The shared profile rejects nonfinite nodes before mapping; numeric
 adapters must also protect direct conversion of programmatically created nodes.
 
-The [value profile](ycfg.md#yaml-values-and-portability) defines parser resolution.
+The [value profile][yaml-values-and-portability] defines parser resolution.
 For example, unquoted `012` and out-of-range numeric-looking text become strings
 with the pinned parser; checked numeric mapping rejects those strings. The Python
 codec must agree. Schema/type checking belongs here; application-specific ranges
@@ -233,7 +233,7 @@ and relationships belong to the root `validate()` protocol.
 ## Pinned compatibility patch
 
 The upstream v0.5.0 checkout remains unchanged. Configuration creates a private
-header tree with [fkyaml_compatibility.patch](../../cmake/yaml_config/patches/fkyaml_compatibility.patch),
+header tree with [fkyaml_compatibility.patch][fkyaml-compatibility],
 guarded by SHA-256 checks of all five original headers. Dependency updates require
 reviewing and retesting the patch; an unexpected header fails configuration.
 Installed consumers receive this same patched tree and the upstream license.
@@ -250,3 +250,12 @@ string, preserving document-marker strings such as `---` as well as scalar-looki
 values. Shared Python/C++ corpus tests and sanitizer regressions
 cover the numeric boundaries. The framework additionally enforces its explicit
 YAML 1.2 directive policy before parsing; fkYAML itself accepts future 1.x versions.
+
+[mapping]: yaml_cpp_mapping.md
+[parser-research]: parser_research.md
+[config-design]: https://github.com/nomisma-labs/base/blob/master/docs/base/config_types_design.md
+[conversion-api]: https://fktn-k.github.io/fkYAML/api/basic_node/get_value_inplace/
+[converter-dispatch]: https://fktn-k.github.io/fkYAML/api/node_value_converter/from_node/
+[enum-mapping]: yaml_cpp_mapping.md#enum-mapping
+[yaml-values-and-portability]: ycfg.md#yaml-values-and-portability
+[fkyaml-compatibility]: ../../cmake/yaml_config/patches/fkyaml_compatibility.patch

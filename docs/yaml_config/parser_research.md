@@ -21,14 +21,14 @@ configuration does not currently justify choosing a parser on throughput alone.
 
 | Candidate / inspected release | Useful facilities | Cost for this framework | Assessment |
 |---|---|---|---|
-| [fkYAML 0.5.0](https://github.com/fktn-k/fkYAML/releases/tag/v0.5.0) | Header-only, owning typed nodes, STL containers, ADL converters, in-place conversion, serialization, unsigned 64-bit values | Scalar-resolution differences need a pinned profile; no native equivalent of nlohmann diagnostic parent pointers | Recommended; smallest gap from the existing application mapping model |
-| [yaml-cpp 0.9.0](https://github.com/jbeder/yaml-cpp/releases/tag/yaml-cpp-0.9.0) | `YAML::Node`, `as<T>()`, `YAML::convert<T>`, source marks, emitter | Scalars retain text/tags rather than an integer/bool/string value category; native conversions accept quoted numeric/boolean text; duplicate-key checks and scalar resolution need framework code | Viable alternative, especially if full control of scalar resolution becomes more important than typed-node convenience |
-| [rapidyaml 0.16.0](https://github.com/biojppm/rapidyaml/releases/tag/v0.16.0) | Tree/node references, explicit parsing and emission, customization through read/write operations | Text-oriented node values and buffer/arena ownership require more adaptation for an owning typed config tree | Keep as an alternative if measured parser cost becomes significant |
+| [fkYAML 0.5.0][fkyaml-0-5-0] | Header-only, owning typed nodes, STL containers, ADL converters, in-place conversion, serialization, unsigned 64-bit values | Scalar-resolution differences need a pinned profile; no native equivalent of nlohmann diagnostic parent pointers | Recommended; smallest gap from the existing application mapping model |
+| [yaml-cpp 0.9.0][yaml-cpp-0-9-0] | `YAML::Node`, `as<T>()`, `YAML::convert<T>`, source marks, emitter | Scalars retain text/tags rather than an integer/bool/string value category; native conversions accept quoted numeric/boolean text; duplicate-key checks and scalar resolution need framework code | Viable alternative, especially if full control of scalar resolution becomes more important than typed-node convenience |
+| [rapidyaml 0.16.0][rapidyaml-0-16-0] | Tree/node references, explicit parsing and emission, customization through read/write operations | Text-oriented node values and buffer/arena ownership require more adaptation for an owning typed config tree | Keep as an alternative if measured parser cost becomes significant |
 
 The candidate APIs are documented in the
-[fkYAML API reference](https://fktn-k.github.io/fkYAML/api/basic_node/get_value_inplace/),
-[yaml-cpp tutorial](https://github.com/jbeder/yaml-cpp/wiki/Tutorial), and
-[rapidyaml quickstart](https://rapidyaml.readthedocs.io/v0.16.0/doxygen/group__doc__quickstart.html).
+[fkYAML API reference][fkyaml-api-reference],
+[yaml-cpp tutorial][yaml-cpp-tutorial], and
+[rapidyaml quickstart][rapidyaml-quickstart].
 All three use the MIT license. Their published versions were checked with GitHub's
 release API on the research date; this is not a promise to track future releases automatically.
 
@@ -59,8 +59,8 @@ fkYAML. The shared profile rejects the null value in either spelling. This
 normalization needs regression coverage in implementation.
 
 The numeric fallback is intentional upstream behavior, described in the
-[release notes](https://fktn-k.github.io/fkYAML/home/releases/) and implemented in the
-[pinned scalar parser](https://github.com/fktn-k/fkYAML/blob/v0.5.0/include/fkYAML/detail/input/scalar_parser.hpp).
+[release notes][release-notes] and implemented in the
+[pinned scalar parser][pinned-scalar-parser].
 It is a real tradeoff of this recommendation. Reconsider the parser or a small
 upstream change if exact Core-schema resolution or rejection of overflowing
 numeric-looking text as a parse error becomes a requirement.
@@ -81,7 +81,7 @@ and duplicate keys to the last value. These disagree with the chosen C++ parser.
 `yaml_codec.py` must consume unresolved scalar text and style (using `BaseLoader`
 or parser events), enforce the framework profile, and resolve scalar types
 explicitly. It must not construct arbitrary Python objects or use the default
-implicit resolvers. [PyYAML's documented low-level APIs](https://pyyaml.org/wiki/PyYAMLDocumentation)
+implicit resolvers. [PyYAML's documented low-level APIs][pyyaml]
 provide the required primitives. A shared fixture corpus must compare Python
 values and C++ node categories, including serialization/reparse, before declaring
 the codec complete. Pin the dependency in the generator's requirements file at
@@ -97,18 +97,18 @@ model and make independent section copies harder to reason about.
 
 Sections use a root sequence, like jcfg, or a single mapping shorthand. No
 `sections` envelope and no multi-document section syntax are needed. The
-[YAML specification](https://yaml.org/spec/1.2.2/) describes the broader language;
+[YAML specification][yaml-specification] describes the broader language;
 the framework deliberately specifies a narrower, testable application profile.
 These decisions were approved in the documentation review.
 
 ## Evidence and remaining gates
 
-The [standalone probe](../../tools/yaml_config/research/README.md) checks real ADL
+The [standalone probe][tools] checks real ADL
 converters, enum errors, preserved initializers, typed scalar boundaries and
 unsigned serialization with a named module and `import std`. It passed with
 GCC 16 and Clang 22 on 2026-11-09. This verifies the native facilities, not the
 framework `NOM_YCONFIG` macros, loader, or installed-package boundary.
-Those are verified separately by the implementation tests recorded in [TODO.md](../../TODO.md).
+Those are verified separately by the implementation tests recorded in [TODO.md][todo].
 
 Implementation acceptance requires:
 
@@ -127,7 +127,21 @@ integers can wrap during signed accumulation, and native float emission uses onl
 six significant digits. The parser also accepts unclosed flow collections; a
 final depth check rejects these truncated documents. Escaped NUL and non-printable
 Unicode need complete native escape/unescape handling to round-trip safely;
-the writer must also quote document-marker strings such as `---`. The approved [compatibility overlay](fkyaml_implementation.md#pinned-compatibility-patch)
+the writer must also quote document-marker strings such as `---`. The approved [compatibility overlay][pinned-compatibility-patch]
 fixes these cases without modifying the upstream submodule. The recommendation
 therefore applies to the pinned, patched header provider, not an arbitrary system
 installation of fkYAML 0.5.0.
+
+[fkyaml-0-5-0]: https://github.com/fktn-k/fkYAML/releases/tag/v0.5.0
+[yaml-cpp-0-9-0]: https://github.com/jbeder/yaml-cpp/releases/tag/yaml-cpp-0.9.0
+[rapidyaml-0-16-0]: https://github.com/biojppm/rapidyaml/releases/tag/v0.16.0
+[fkyaml-api-reference]: https://fktn-k.github.io/fkYAML/api/basic_node/get_value_inplace/
+[yaml-cpp-tutorial]: https://github.com/jbeder/yaml-cpp/wiki/Tutorial
+[rapidyaml-quickstart]: https://rapidyaml.readthedocs.io/v0.16.0/doxygen/group__doc__quickstart.html
+[release-notes]: https://fktn-k.github.io/fkYAML/home/releases/
+[pinned-scalar-parser]: https://github.com/fktn-k/fkYAML/blob/v0.5.0/include/fkYAML/detail/input/scalar_parser.hpp
+[pyyaml]: https://pyyaml.org/wiki/PyYAMLDocumentation
+[yaml-specification]: https://yaml.org/spec/1.2.2/
+[tools]: ../../tools/yaml_config/research/README.md
+[todo]: ../../TODO.md
+[pinned-compatibility-patch]: fkyaml_implementation.md#pinned-compatibility-patch

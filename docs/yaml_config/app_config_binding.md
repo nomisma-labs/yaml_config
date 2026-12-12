@@ -3,7 +3,7 @@
 The locator chooses a YAML file. The loader parses it, applies runtime
 substitution and overrides, then maps and validates the application config.
 C++ does not interpret ycfg inheritance, imports, delete, or override instructions.
-It parses ordinary YAML using the [shared value profile](ycfg.md#yaml-values-and-portability).
+It parses ordinary YAML using the [shared value profile][yaml-values-and-portability].
 A root `ycfg` key in an ordinary application file is not generation metadata; only
 the generator processes structured sources.
 
@@ -71,7 +71,7 @@ selections retain their precedence.
 
 For convenience, the framework provides a set of bash functions that help to manage search config path.
 
-Source [config_path.sh](../../tools/yaml_config/config_path.sh) from
+Source [config_path.sh][config-path] from
 `~/.bash_aliases`, using the absolute path to your checkout:
 
 ```bash
@@ -123,15 +123,15 @@ config files beside the executable still take precedence over this directory lis
 After config resolution, the loader:
 
 1. Reads the selected file and parses its YAML mapping, or initializes the hard-wired
-   config if lookup found no file (see [hard-wired config](#hard-wired-config)).
+   config if lookup found no file (see [hard-wired config][hard-wired-config]).
 2. Substitutes runtime environment placeholders in string values.
 3. Applies command-line overrides in order, checking candidate mappings.
-4. Maps the final mapping to the application's [C++ config types](yaml_cpp_mapping.md).
+4. Maps the final mapping to the application's [C++ config types][mapping].
 5. Calls the root config's `validate()` protocol. On success, the config is ready
    for application initialization.
 
 Config structures support `validate()` returning `std::expected<void, std::string>`:
-success has no value; failure carries an error message. See [validation](yaml_cpp_mapping.md#validation-boundaries).
+success has no value; failure carries an error message. See [validation][validation-boundaries].
 
 A read, parse, mapping, or validation error stops config initialization.
 
@@ -139,10 +139,10 @@ A read, parse, mapping, or validation error stops config initialization.
 
 Runtime overrides modify the YAML before final C++ mapping and validation.
 For hard-wired config, the override targets come from serializing the initialized
-C++ config, as described [below](#hard-wired-config).
+C++ config, as described [below][hard-wired-config].
 First substitute `{ycfg:run-var NAME}` placeholders, then apply
 `--set <config-pointer>=<value>` arguments in command-line order, as described in
-[runtime value overrides](ycfg.md#runtime-value-overrides).
+[runtime value overrides][runtime-value-overrides].
 
 Every stage must succeed before the next begins. A missing environment variable
 fails before CLI overrides, even if an override would replace that property.
@@ -167,7 +167,7 @@ for example `'/connection={address: localhost, timeout_s: 20}'`. The text `null`
 can be accepted by the first, string attempt; a parsed YAML null is rejected.
 Quote the whole shell argument when it contains spaces, braces or brackets.
 
-Pointers follow the [same token rules as imports](ycfg.md#import-a-fragment-of-a-yaml-file).
+Pointers follow the [same token rules as imports][import-fragment].
 The empty pointer may replace the whole document, which must still map to a root
 mapping. Missing targets, array append syntax, and key creation are unsupported.
 
@@ -184,7 +184,7 @@ build/dev/bin/md_capture --config build/dev/genconfig/prod/md_capture.yaml \
 
 ## Application integration
 
-Keep location, YAML loading, and [typed mapping](yaml_cpp_mapping.md) available
+Keep location, YAML loading, and [typed mapping][mapping] available
 separately. The core API accepts parsed options; an optional command-line adapter
 handles `--config` (`-c`), repeated `--set`, `--check-config` (`-k`), and `--help`
 (`-h`) alongside app-owned options. Other arguments remain available to the app.
@@ -228,9 +228,9 @@ Boost.Program_options with exact long option names; `--config=FILE`, `-cFILE`, a
 `--set=POINTER=value` are also accepted. `--help` and `-h` set `.help` rather than
 remaining in the application arguments. `print_config_help()` uses the same
 Boost option descriptions as the parser, so names, aliases, and usage stay together.
-See the [complete application example](../../apps/config_workflow_example/README.md).
+See the [complete application example][workflow-example].
 
-The [application-argument example](../../apps/config_args_example/README.md) passes
+The [application-argument example][args-example] passes
 `.remaining_arguments` and `.help` to its own Boost.Program_options parser before
 calling `load_config()`. It prints application help alongside `print_config_help()`.
 Handle application help and argument validation at this point,
@@ -310,3 +310,13 @@ sentinel is interpreted by the runtime loader.
 This fallback applies only when lookup finds no file without an error. It does not
 rescue a broken explicit path, an unreadable or malformed file, or failed mapping
 or validation.
+
+[yaml-values-and-portability]: ycfg.md#yaml-values-and-portability
+[config-path]: ../../tools/yaml_config/config_path.sh
+[hard-wired-config]: #hard-wired-config
+[mapping]: yaml_cpp_mapping.md
+[validation-boundaries]: yaml_cpp_mapping.md#validation-boundaries
+[runtime-value-overrides]: ycfg.md#runtime-value-overrides
+[import-fragment]: ycfg.md#import-a-fragment-of-a-yaml-file
+[workflow-example]: ../../apps/config_workflow_example/README.md
+[args-example]: ../../apps/config_args_example/README.md
